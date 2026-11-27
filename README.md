@@ -1,8 +1,8 @@
 # TOO HOT TO TROT! — Turkey Escape
 
-![make.fun](https://make.fun/badge/turkey-run-game-01.svg)
-![rank](https://make.fun/badge/turkey-run-game-01/rank.svg?owner=Fslrm123&repo=turkey-run-game-01-entry)
-![reward](https://make.fun/badge/turkey-run-game-01/reward.svg?owner=Fslrm123&repo=turkey-run-game-01-entry)
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/Fslrm123/turkey-run-game-01-entry/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/Fslrm123/turkey-run-game-01-entry/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 
 Entry for the make.fun bounty [Make the best turkey escape game](https://make.fun/bounty/turkey-run-game-01).
 Built by [@faisal005104](https://make.fun/r/3v2j7j85) — join make.fun with referral code `3v2j7j85`: https://make.fun/r/3v2j7j85
