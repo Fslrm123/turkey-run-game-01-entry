@@ -6,7 +6,8 @@ export const PLAYER = {
   coyoteTime: 0.12, jumpBuffer: 0.12, maxHearts: 3,
   staminaMax: 100, staminaDrain: 32, staminaRegen: 22,
 };
-export const FARMER = { w: 66, h: 110, patrolSpeed: 120, chaseSpeed: 300, searchSpeed: 170, catchRadius: 54, sightRange: 520 };
+// Farmer speeds ramp per stage so the chase tightens as the turkey nears the kitchen.
+export const FARMER = { w: 66, h: 110, patrolSpeed: 120, chaseSpeed: 300, searchSpeed: 170, catchRadius: 54, sightRange: 520, speedRampPerStage: 18 };
 export const STAGES = [
   { id: 'farm', name: 'Stage 1 · Farmyard Day', length: 5200 },
   { id: 'cornfield', name: 'Stage 2 · Cornfield Night', length: 5600 },
