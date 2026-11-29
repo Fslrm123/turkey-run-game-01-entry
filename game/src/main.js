@@ -21,7 +21,7 @@ const shotName = new URLSearchParams(location.search).get('shot');
 const G = {
   mode: 'title', stageIndex: 0, stage: null, camX: 0, t: 0, shake: 0,
   score: 0, corn: 0, hearts: PLAYER.maxHearts, stamina: 100, spotted: 0,
-  best: Number(localStorage.getItem('thtt-best') || 0), escaped: false,
+  best: Number(localStorage.getItem('thtt-best') || 0), escaped: false, heartT: 0, stepT: 0,
   player: null, farmer: null, particles: [], knives: [], knifeTimer: 0, hurtT: 0, playBtn: null, endBtn: null, paused: false,
 };
 
@@ -98,12 +98,20 @@ function updatePlayer(dt) {
       if (p.vx > 0) p.x = o.x - PLAYER.w; else if (p.vx < 0) p.x = o.x + o.w;
     }
   }
-  // hidden: crouched inside a corn hide zone
-  p.hidden = stage.id === 'cornfield' && p.crouch && stage.hideZones.some((z) => p.x + PLAYER.w / 2 > z.x && p.x + PLAYER.w / 2 < z.x + z.w);
+  // hidden: crouched inside a corn hide zone, or tucked behind a hay bale / counter
+  const cx = p.x + PLAYER.w / 2;
+  p.hidden = p.crouch && (
+    (stage.id === 'cornfield' && stage.hideZones.some((z) => cx > z.x && cx < z.x + z.w)) ||
+    stage.platforms.some((pl) => cx > pl.x - 10 && cx < pl.x + pl.w + 10)
+  );
+  // sprint kicks up dust — visible noise that gives the turkey away
+  if (wantSprint && move !== 0 && p.grounded && rand() < 0.5) {
+    G.particles.push({ x: p.x + 32 - move * 24, y: p.y + PLAYER.h - 4, vx: -move * 60, vy: -40 - rand() * 50, life: 0.45, color: '#d9c8a8', size: 4 + rand() * 4 });
+  }
   // corn pickups
   for (const c of stage.corns) {
     if (!c.taken && Math.abs(c.x - (p.x + 32)) < 44 && Math.abs(c.y - (p.y + 30)) < 54) {
-      c.taken = true; G.corn++; G.score += SCORE.corn; audio.corn(); burst(c.x, c.y, '#ffd23e', 8);
+      c.taken = true; G.corn++; G.score += SCORE.corn; G.stamina = Math.min(PLAYER.staminaMax, G.stamina + 25); audio.corn(); burst(c.x, c.y, '#ffd23e', 8);
     }
   }
   // kitchen flame zones burn unless on a counter
@@ -164,6 +172,11 @@ function update(dt) {
     else G.spotted = Math.max(0, G.spotted - dt * 0.4);
     if (G.spotted >= 1) { G.farmer.state = 'chase'; G.farmer.lastSeenX = G.player.x; }
   } else G.spotted = Math.max(0, G.spotted - dt);
+  // heartbeat warning while nearly spotted + soft footsteps while running
+  G.heartT -= dt;
+  if (G.spotted > 0.55 && G.heartT <= 0) { audio.heartbeat(); G.heartT = 0.85 - G.spotted * 0.3; }
+  G.stepT -= dt;
+  if (G.player.grounded && Math.abs(G.player.vx) > 10 && G.stepT <= 0) { audio.step(); G.stepT = Math.abs(G.player.vx) > 400 ? 0.22 : 0.3; }
   updateKnives(dt);
   for (const pt of G.particles) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 700 * dt; pt.life -= dt; }
   G.particles = G.particles.filter((pt) => pt.life > 0);
@@ -184,7 +197,7 @@ function render() {
   // farmer (flip by direction)
   ctx.save(); ctx.translate(f.x - G.camX, 0); ctx.scale(f.dir, 1); ctx.translate(-(f.x - G.camX), 0);
   drawFarmer(ctx, f.x - G.camX, f.y, f.runPhase, f.alertT > 0); ctx.restore();
-  if (stage.id === 'cornfield') drawFlashlight(ctx, f, G.camX);
+  if (stage.id === 'cornfield') drawFlashlight(ctx, f, G.camX, G.spotted);
   ctx.save(); ctx.translate(p.x - G.camX + 32, 0); ctx.scale(p.face, 1); ctx.translate(-(p.x - G.camX + 32), 0);
   drawTurkey(ctx, p.x - G.camX + 32, p.y + PLAYER.h - 26, p.runPhase, p.squash, p.crouch, G.hurtT > 0 && Math.floor(G.t * 14) % 2 === 0);
   ctx.restore();

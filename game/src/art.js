@@ -10,18 +10,28 @@ function limb(ctx, x, y, len, ang, w, color) {
 export function drawTurkey(ctx, x, y, runPhase, squash = 1, crouch = false, hurtFlash = false) {
   ctx.save(); ctx.translate(x, y); ctx.scale(1, squash);
   const body = hurtFlash ? '#ff9a8a' : '#a06a3a', dark = '#7a4a24', wing = '#8a5a33';
-  // tail fan
-  ctx.fillStyle = '#6e4520'; ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 3;
+  // tail fan: two-tone feathers with pale tips + center quills
+  ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 3;
   for (let i = -2; i <= 2; i++) {
     ctx.save(); ctx.rotate(i * 0.28 - 0.5);
-    ctx.beginPath(); ctx.ellipse(-30, -18, 12, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = i % 2 ? '#7a4a24' : '#6e4520';
+    ctx.beginPath(); ctx.ellipse(-30, -18, 12, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#d9b078'; ctx.beginPath(); ctx.ellipse(-30, -42, 8, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4a2c12'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-30, 8); ctx.lineTo(-30, -40); ctx.stroke();
+    ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 3;
+    ctx.restore();
   }
-  // body
+  // body with belly highlight
   ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, -6, 34, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  // wing flap
+  ctx.fillStyle = 'rgba(255,230,190,0.5)'; ctx.beginPath(); ctx.ellipse(8, 2, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
+  // wing flap with feather arcs
   const flap = Math.sin(runPhase * 2) * 0.5 - 0.2;
   ctx.save(); ctx.translate(-2, -14); ctx.rotate(flap);
-  ctx.fillStyle = wing; ctx.beginPath(); ctx.ellipse(4, 8, 10, 22, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = wing; ctx.beginPath(); ctx.ellipse(4, 8, 10, 22, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#6e4520'; ctx.lineWidth = 1.6;
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(2 + i * 2, 2 + i * 6, 6 + i * 2, 0.3, 2.2); ctx.stroke(); }
+  ctx.restore();
   // neck + head
   ctx.fillStyle = '#c65b4a'; ctx.beginPath(); ctx.ellipse(26, -26, 9, 16, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(33, -40, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -69,8 +79,15 @@ export function drawFarmer(ctx, x, y, runPhase, alert = false) {
 export function drawCorn(ctx, x, y, t) {
   const bob = Math.sin(t * 3 + x * 0.05) * 4;
   ctx.save(); ctx.translate(x, y + bob);
+  // soft pickup glow + sparkle so corn reads as collectible
+  const pulse = 0.5 + Math.sin(t * 4 + x * 0.1) * 0.5;
+  const cg = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
+  cg.addColorStop(0, `rgba(255,210,62,${0.35 + pulse * 0.2})`); cg.addColorStop(1, 'rgba(255,210,62,0)');
+  ctx.fillStyle = cg; ctx.fillRect(-32, -32, 64, 64);
   ctx.fillStyle = COLORS.corn; ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.ellipse(0, 0, 9, 16, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e8a91c';
+  for (let r = -2; r <= 2; r++) for (let c = -1; c <= 1; c++) { ctx.beginPath(); ctx.arc(c * 5 + r * 1.5, r * 6, 1.6, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = '#7ec850'; ctx.beginPath(); ctx.ellipse(-8, 10, 6, 12, 0.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.restore();
 }

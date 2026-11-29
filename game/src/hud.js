@@ -2,7 +2,10 @@
 import { VIEW, COLORS } from './config.js';
 
 function panel(ctx, x, y, w, h) {
-  ctx.fillStyle = 'rgba(40,24,10,0.82)'; ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 3;
+  ctx.fillStyle = 'rgba(20,10,4,0.35)'; ctx.beginPath(); ctx.roundRect(x + 3, y + 4, w, h, 12); ctx.fill();
+  const pg = ctx.createLinearGradient(x, y, x, y + h);
+  pg.addColorStop(0, 'rgba(64,40,18,0.88)'); pg.addColorStop(1, 'rgba(40,24,10,0.88)');
+  ctx.fillStyle = pg; ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill(); ctx.stroke();
 }
 
@@ -28,18 +31,33 @@ export function drawHud(ctx, g) {
   ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(VIEW.w - 412, 48, 380, 10);
   ctx.fillStyle = '#ffb020'; ctx.fillRect(VIEW.w - 412, 48, 380 * Math.min(1, g.progress), 10);
   if (g.spotted > 0) {
-    ctx.fillStyle = '#d63b2f'; ctx.font = 'bold 24px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('SPOTTED!', VIEW.w / 2, 52);
+    // grade: yellow (suspicious) → orange → red (detected)
+    const s = Math.min(1, g.spotted);
+    const col = s < 0.5 ? '#ffd23e' : s < 0.8 ? '#ff7a1a' : '#d63b2f';
+    ctx.fillStyle = col; ctx.font = 'bold 24px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(s < 0.5 ? 'SEEN?' : s < 0.8 ? 'SPOTTED!' : 'RUN!', VIEW.w / 2, 52);
     ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(VIEW.w / 2 - 90, 60, 180, 10);
-    ctx.fillStyle = '#d63b2f'; ctx.fillRect(VIEW.w / 2 - 90, 60, 180 * Math.min(1, g.spotted), 10);
+    ctx.fillStyle = col; ctx.fillRect(VIEW.w / 2 - 90, 60, 180 * s, 10);
     ctx.textAlign = 'left';
   }
 }
 
 export function drawTitle(ctx, t, drawTurkeyFn, drawFarmerFn) {
-  // warm farm backdrop
-  const g = ctx.createLinearGradient(0, 0, 0, VIEW.h); g.addColorStop(0, '#ffe3a3'); g.addColorStop(1, '#ffb36b');
+  // warm farm backdrop: sky gradient, sun glow, clouds, rolling hills
+  const g = ctx.createLinearGradient(0, 0, 0, VIEW.h); g.addColorStop(0, '#8fd0ff'); g.addColorStop(0.5, '#ffe3a3'); g.addColorStop(1, '#ffb36b');
   ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+  const sg = ctx.createRadialGradient(150, 120, 20, 150, 120, 170);
+  sg.addColorStop(0, 'rgba(255,243,196,0.95)'); sg.addColorStop(1, 'rgba(255,243,196,0)');
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, 340, 300);
+  ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(150, 120, 44, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  for (const [cx, cy] of [[420, 90], [760, 64], [1080, 120]]) {
+    ctx.beginPath(); ctx.ellipse(cx, cy, 62, 21, 0, 0, Math.PI * 2); ctx.ellipse(cx + 44, cy + 7, 46, 16, 0, 0, Math.PI * 2); ctx.ellipse(cx - 46, cy + 9, 42, 14, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#9ed67e';
+  ctx.beginPath(); ctx.moveTo(0, 500);
+  for (let x = 0; x <= VIEW.w; x += 80) ctx.lineTo(x, 430 - Math.sin(x * 0.008) * 30);
+  ctx.lineTo(VIEW.w, 500); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#c0392b'; ctx.fillRect(920, 300, 240, 200);
   ctx.fillStyle = '#8e2a20'; ctx.beginPath(); ctx.moveTo(900, 300); ctx.lineTo(1040, 210); ctx.lineTo(1180, 300); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#7ec850'; ctx.fillRect(0, 500, VIEW.w, 220);
@@ -54,7 +72,7 @@ export function drawTitle(ctx, t, drawTurkeyFn, drawFarmerFn) {
   ctx.strokeStyle = '#7a2d00'; ctx.lineWidth = 10; ctx.strokeText('TOO HOT TO TROT!', VIEW.w / 2, 168);
   ctx.fillText('TOO HOT TO TROT!', VIEW.w / 2, 168);
   ctx.fillStyle = '#5a3410'; ctx.font = 'bold 26px system-ui';
-  ctx.fillText('Escape the farmer, dodge the oven — reach the window!', VIEW.w / 2, 252);
+  ctx.fillText('Farmyard → Cornfield → Kitchen: escape the farmer, dodge the oven, reach the window!', VIEW.w / 2, 252);
   drawTurkeyFn(ctx, 430, 470, t * 6, 1 + Math.sin(t * 6) * 0.06, false, false);
   drawFarmerFn(ctx, 830, 560, t * 5, true);
   // PLAY button

@@ -26,6 +26,8 @@ export function createAudio() {
     corn() { tone(880, 0.08, 'sine', 0.3); tone(1320, 0.12, 'sine', 0.25, null, 0.06); },
     hurt() { tone(220, 0.25, 'sawtooth', 0.35, 90); },
     spot() { tone(660, 0.1, 'square', 0.3); tone(660, 0.14, 'square', 0.3, null, 0.12); },
+    heartbeat() { tone(58, 0.12, 'sine', 0.6, 40); tone(52, 0.1, 'sine', 0.45, 38, 0.16); },
+    step() { tone(180 + Math.random() * 40, 0.04, 'triangle', 0.07, 120); },
     caught() { tone(392, 0.3, 'triangle', 0.4); tone(330, 0.3, 'triangle', 0.4, null, 0.3); tone(262, 0.6, 'triangle', 0.45, null, 0.6); },
     escape() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.35, null, i * 0.13)); },
     startLoop() {

@@ -53,12 +53,15 @@ export function inFlashlight(f, player) {
   return diff < 0.32;
 }
 
-export function drawFlashlight(ctx, f, camX) {
+export function drawFlashlight(ctx, f, camX, alert = 0) {
   const x = f.x - camX, y = f.y - 92;
   const coneAng = (f.dir > 0 ? 0 : Math.PI) + f.sweep * 0.7;
   const len = 560, spread = 0.32;
+  // cone warms from pale yellow (calm) through orange to red (detected)
+  const a = Math.max(0, Math.min(1, alert));
+  const r = Math.round(255), gr = Math.round(240 - a * 150), b = Math.round(170 - a * 130);
   const g = ctx.createRadialGradient(x, y, 10, x, y, len);
-  g.addColorStop(0, 'rgba(255,240,170,0.55)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+  g.addColorStop(0, `rgba(${r},${gr},${b},${0.5 + a * 0.2})`); g.addColorStop(1, `rgba(${r},${gr},${b},0)`);
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.moveTo(x, y);
   ctx.lineTo(x + Math.cos(coneAng - spread) * len, y + Math.sin(coneAng - spread) * len);
